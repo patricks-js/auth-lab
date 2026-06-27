@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { Elysia } from "elysia";
 import { z } from "zod";
 import * as jose from "jose";
-import { getJwtConfig, randomBase64String } from "@/lib/utils";
+import { jwtConfig } from "@/lib/constants";
 
 export const authRoutes = new Elysia({ prefix: "/auth" })
   .post(
@@ -55,21 +55,19 @@ export const authRoutes = new Elysia({ prefix: "/auth" })
         return status("Unauthorized", "Login or password incorrect!");
       }
 
-      const [accessToken, refreshToken] = await Promise.all([
-        new jose.SignJWT()
-          .setProtectedHeader({ alg: getJwtConfig().algorithm, typ: "JWT" })
-          .setSubject(user.id)
-          .setIssuedAt()
-          .setAudience(getJwtConfig().audience)
-          .setIssuer(getJwtConfig().issuer)
-          .setExpirationTime(getJwtConfig().expiration)
-          .sign(getJwtConfig().secret),
-        await randomBase64String(),
-      ]);
+      const { algorithm, audience, issuer, expiration, secret } = jwtConfig;
+
+      const accessToken = await new jose.SignJWT()
+        .setProtectedHeader({ alg: algorithm, typ: "JWT" })
+        .setSubject(user.id)
+        .setIssuedAt()
+        .setAudience(audience)
+        .setIssuer(issuer)
+        .setExpirationTime(expiration)
+        .sign(secret);
 
       return {
         accessToken,
-        refreshToken,
       };
     },
     {

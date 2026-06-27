@@ -1,4 +1,4 @@
-import { getJwtConfig } from "@/lib/utils";
+import { jwtConfig } from "@/lib/constants";
 import { Elysia } from "elysia";
 import { jwtVerify } from "jose";
 
@@ -9,15 +9,17 @@ export const authMiddleware = new Elysia({
     async resolve({ headers: { authorization }, status }) {
       if (!authorization) return status("Unauthorized");
 
-      const [_, jwt] = authorization.split(" ");
-      if (!jwt) return status("Unauthorized");
+      const [type, jwt] = authorization.split(" ");
+      if (type !== "Bearer" || !jwt) return status("Unauthorized");
+
+      const { algorithm, audience, issuer, secret } = jwtConfig;
 
       try {
-        const { payload } = await jwtVerify(jwt, getJwtConfig().secret, {
+        const { payload } = await jwtVerify(jwt, secret, {
           typ: "JWT",
-          algorithms: [getJwtConfig().algorithm],
-          audience: getJwtConfig().audience,
-          issuer: getJwtConfig().issuer,
+          algorithms: [algorithm],
+          audience,
+          issuer,
         });
         if (!payload || !payload.sub) {
           return status("Unauthorized");
