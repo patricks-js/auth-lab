@@ -9,7 +9,11 @@ export const profileRoutes = new Elysia({ prefix: "/profile" })
   .guard({ auth: true })
   .get("/me", async ({ userId, status }) => {
     const [userProfile] = await db
-      .select()
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+      })
       .from(users)
       .where(eq(users.id, userId));
     if (!userProfile) return status("Not Found");

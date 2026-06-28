@@ -7,10 +7,18 @@ export const authMiddleware = new Elysia({
 }).macro({
   auth: {
     async resolve({ headers: { authorization }, status }) {
-      if (!authorization) return status("Unauthorized");
+      if (!authorization) {
+        return status("Unauthorized", {
+          message: "Authentication token is missing.",
+        });
+      }
 
       const [type, jwt] = authorization.split(" ");
-      if (type !== "Bearer" || !jwt) return status("Unauthorized");
+      if (type !== "Bearer" || !jwt) {
+        return status("Unauthorized", {
+          message: "Incorrenct token format.",
+        });
+      }
 
       const { algorithm, audience, issuer, secret } = jwtConfig;
 
@@ -21,8 +29,10 @@ export const authMiddleware = new Elysia({
           audience,
           issuer,
         });
-        if (!payload || !payload.sub) {
-          return status("Unauthorized");
+        if (!payload.sub) {
+          return status("Unauthorized", {
+            message: "Invalid token. Subject is missing.",
+          });
         }
 
         return {
@@ -30,7 +40,9 @@ export const authMiddleware = new Elysia({
         };
       } catch (err) {
         console.log(err);
-        return status("Unauthorized");
+        return status("Unauthorized", {
+          message: "Token is invalid or corrupted.",
+        });
       }
     },
   },
