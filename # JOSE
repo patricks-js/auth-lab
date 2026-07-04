@@ -1,0 +1,26 @@
+# JOSE
+
+## JWT
+
+Bem sabemos que JWT é um token que carrega consigo informações. Como um crachá de evento. Mas o que poucos sabem (inclusive eu até agora não sabia) é que o JWT é apenas a representação/formato do token. Ele está 99% das vezes relacionado a um dos dois estilos de JWT, o JWS (S - Signed) e JWE (E - Encrypted).
+
+## JWS
+
+É de longe o mais famoso, mesmo ninguém sabendo o seu nome. Ele apenas assina o token com uma chave simetrica, encodando as informações com algoritmos de encoding (como o famoso HMAC SHA-256). O JWS é a estrutura que encontramos em qualquer tutorial ou implementação simples de JWT por aí: header.payload.(header.payload) + secret. Tudo encodado em base64, o que quer dizer que qualquer um pode ver o conteúdo do token - por isso não se põe informações privadas nesse token - mas só quem tem a chave de assinatura, pode validar o token.
+
+
+## JWE
+
+Não é tão famoso por ser mais complexo de implementar, pois seu diferencial é que o token é criptografado, não apenas encodado, de forma assimetrica, onde temos 2 pontas, uma chave publica e outra secreta. Ele é dividido em 6 partes, e é criptografado nessas 6 partes separadamente e concatenado com . (ponto).
+
+## JWA
+
+É uma lista de algoritmos aceitos para assinar ou criptografar um token JWT, como o HS256 (com HMAC). A recomendação hoje é usar o algoritmo ES256 (ou PS256), que é assimétrico, para assinar o token.
+
+## JWK e JWKS
+
+Pesquisar mais depois, isso completa os conhecimentos sobre JWS e JWE com algoritmo assimetrico.
+
+## Referencia
+
+https://avera.com.br/blog/jose-jwt-jws-jwe-jwa-jwk-jwks
